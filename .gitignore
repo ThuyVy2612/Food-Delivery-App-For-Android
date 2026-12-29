@@ -1,0 +1,39 @@
+# Bí mật và cấu hình cục bộ
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+local.properties
+
+# Sao lưu DB (có thể chứa dữ liệu thật)
+database/backups/*
+!database/backups/.gitkeep
+*.sql.gz
+
+# Dart / Backend
+.dart_tool/
+.packages
+build/
+*.log
+
+# Flutter / Android
+mobile/**/build/
+mobile/**/android/.gradle/
+.flutter-plugins
+.flutter-plugins-dependencies
+.gradle/
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Công cụ
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

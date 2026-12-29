@@ -1,0 +1,41 @@
+# Fealen Delivery - hạ tầng phát triển (Phase 1: chỉ MySQL). Backend sẽ được thêm ở Phase 2.
+# Dùng:  cp .env.example .env   (sửa mật khẩu)   rồi   docker compose up -d
+# LƯU Ý: file này CHƯA được chạy thử bằng Docker trong môi trường phân tích (không có Docker);
+#        các tham số máy chủ MySQL bên dưới đã được kiểm chứng bằng cách chạy mysqld trực tiếp với cùng cờ.
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: fealen-mysql
+    restart: unless-stopped
+    command:
+      - --default-time-zone=+00:00            # BẮT BUỘC: lưu/đọc thời gian theo UTC
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      # MySQL 8 bật binary log mặc định; khi đó user KHÔNG có quyền SUPER không tạo được trigger (lỗi 1419),
+      # mà schema có trigger. Cờ này cho phép user ứng dụng chạy migrate/restore. Phù hợp dev/test.
+      # PRODUCTION: ưu tiên chạy migration bằng tài khoản riêng có quyền (SET_USER_ID/SYSTEM_VARIABLES_ADMIN)
+      # thay vì bật cờ này, và LUÔN backup trước khi migrate.
+      - --log-bin-trust-function-creators=1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Hãy đặt MYSQL_ROOT_PASSWORD trong file .env}
+      MYSQL_DATABASE: ${DB_NAME:-fealen_delivery}
+      MYSQL_USER: ${DB_USER:-fealen_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Hãy đặt DB_PASSWORD trong file .env}
+      TZ: UTC
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - fealen_mysql_data:/var/lib/mysql
+      # Chỉ chạy ở LẦN KHỞI TẠO ĐẦU (volume còn trống): dựng schema + dữ liệu tham chiếu (production-safe).
+      # Dữ liệu DEMO nạp riêng khi cần (xem docs/database/setup-guide.md).
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seeds/001_reference.sql:/docker-entrypoint-initdb.d/02-reference-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  fealen_mysql_data:

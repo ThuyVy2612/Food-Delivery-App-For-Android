@@ -1,0 +1,326 @@
+erDiagram
+    activity_logs {
+        bigint id PK
+        bigint actor_user_id FK
+    }
+    cart_items {
+        bigint id PK
+        bigint cart_id FK
+        bigint food_id FK
+    }
+    carts {
+        bigint id PK
+        bigint user_id FK,UK
+        bigint restaurant_id FK
+    }
+    categories {
+        bigint id PK
+        bigint restaurant_id FK
+        bigint image_asset_id FK
+    }
+    coupon_usages {
+        bigint id PK
+        bigint coupon_id FK
+        bigint user_id FK
+        bigint order_id FK,UK
+    }
+    coupons {
+        bigint id PK
+        varchar code UK
+        bigint restaurant_id FK
+        bigint created_by FK
+    }
+    deliveries {
+        bigint id PK
+        bigint order_id FK
+        bigint shipper_id FK
+        bigint return_confirmed_by FK
+    }
+    delivery_assignment_attempts {
+        bigint id PK
+        bigint delivery_id FK
+        bigint shipper_id FK
+        bigint assigned_by_user_id FK
+    }
+    delivery_status_history {
+        bigint id PK
+        bigint delivery_id FK
+        bigint shipper_id FK
+        bigint actor_user_id FK
+    }
+    delivery_status_transitions {
+        enum from_status PK
+        enum to_status PK
+        enum actor_role PK
+    }
+    favorites {
+        bigint user_id PK,FK
+        bigint food_id PK,FK
+    }
+    fee_configs {
+        bigint id PK
+        bigint restaurant_id FK
+        bigint created_by FK
+        bigint activated_by FK
+    }
+    food_images {
+        bigint id PK
+        bigint food_id FK
+        bigint asset_id FK
+    }
+    foods {
+        bigint id PK
+        bigint restaurant_id FK
+        bigint category_id FK
+        bigint image_asset_id FK
+    }
+    media_assets {
+        bigint id PK
+        bigint owner_user_id FK
+    }
+    notifications {
+        bigint id PK
+        bigint user_id FK
+    }
+    order_items {
+        bigint id PK
+        bigint order_id FK
+        bigint food_id FK
+    }
+    order_status_history {
+        bigint id PK
+        bigint order_id FK
+        bigint actor_user_id FK
+    }
+    order_status_transitions {
+        enum from_status PK
+        enum to_status PK
+        enum actor_role PK
+    }
+    orders {
+        bigint id PK
+        varchar order_code UK
+        bigint customer_id FK
+        bigint restaurant_id FK
+        bigint address_id FK
+        bigint coupon_id FK
+        bigint fee_config_id FK
+    }
+    payment_methods {
+        bigint id PK
+        varchar code UK
+    }
+    payment_refund_history {
+        bigint id PK
+        bigint refund_id FK
+        bigint actor_user_id FK
+    }
+    payment_refunds {
+        bigint id PK
+        bigint payment_id FK
+        varchar request_reference UK
+        bigint requested_by FK
+        bigint reviewed_by FK
+        bigint transaction_id FK
+        bigint processed_by FK
+    }
+    payment_status_history {
+        bigint id PK
+        bigint payment_id FK
+        bigint actor_user_id FK
+    }
+    payment_status_transitions {
+        enum from_status PK
+        enum to_status PK
+        enum actor_role PK
+    }
+    payment_transactions {
+        bigint id PK
+        bigint payment_id FK
+        varchar request_reference UK
+    }
+    payment_webhook_events {
+        bigint id PK
+    }
+    payments {
+        bigint id PK
+        bigint order_id FK,UK
+        bigint method_id FK
+        varchar provider_order_code UK
+        bigint collected_by FK
+    }
+    permissions {
+        bigint id PK
+        varchar code UK
+    }
+    realtime_events {
+        bigint id PK
+        bigint order_id FK
+    }
+    refresh_tokens {
+        bigint id PK
+        bigint user_id FK
+        char token_hash UK
+        bigint replaced_by_id FK
+    }
+    refund_status_transitions {
+        enum from_status PK
+        enum to_status PK
+        enum actor_role PK
+    }
+    restaurant_documents {
+        bigint id PK
+        bigint restaurant_id FK
+        bigint asset_id FK
+        bigint reviewed_by FK
+    }
+    restaurant_members {
+        bigint restaurant_id PK,FK
+        bigint user_id PK,FK
+    }
+    restaurants {
+        bigint id PK
+        bigint logo_asset_id FK
+        bigint cover_asset_id FK
+        bigint approved_by FK
+    }
+    review_items {
+        bigint id PK
+        bigint review_id FK
+        bigint order_item_id FK,UK
+        bigint food_id FK
+    }
+    reviews {
+        bigint id PK
+        bigint order_id FK,UK
+        bigint customer_id FK
+        bigint restaurant_id FK
+        bigint shipper_id FK
+    }
+    role_permissions {
+        bigint role_id PK,FK
+        bigint permission_id PK,FK
+    }
+    roles {
+        bigint id PK
+        varchar code UK
+    }
+    shipper_current_locations {
+        bigint shipper_id PK,FK
+    }
+    shipper_documents {
+        bigint id PK
+        bigint shipper_id FK
+        bigint asset_id FK
+        bigint reviewed_by FK
+    }
+    shipper_location_history {
+        bigint id PK
+        bigint shipper_id FK
+        bigint order_id FK
+    }
+    shipper_profiles {
+        bigint user_id PK,FK
+        bigint reviewed_by FK
+    }
+    system_counters {
+        varchar counter_key PK
+    }
+    system_settings {
+        varchar setting_key PK
+        bigint updated_by FK
+    }
+    user_addresses {
+        bigint id PK
+        bigint user_id FK
+    }
+    user_roles {
+        bigint user_id PK,FK
+        bigint role_id PK,FK
+        bigint assigned_by FK
+    }
+    users {
+        bigint id PK
+        varchar email UK
+        varchar phone UK
+        bigint avatar_asset_id FK
+    }
+    verification_tokens {
+        bigint id PK
+        bigint user_id FK
+    }
+    carts ||--o{ cart_items : "cart_id"
+    foods ||--o{ cart_items : "food_id"
+    restaurants |o--o{ carts : "restaurant_id"
+    users ||--o| carts : "user_id"
+    media_assets |o--o{ categories : "image_asset_id"
+    restaurants |o--o{ categories : "restaurant_id"
+    coupons ||--o{ coupon_usages : "coupon_id"
+    orders ||--o| coupon_usages : "order_id"
+    users ||--o{ coupon_usages : "user_id"
+    restaurants |o--o{ coupons : "restaurant_id"
+    orders ||--o{ deliveries : "order_id"
+    users |o--o{ deliveries : "return_confirmed_by"
+    shipper_profiles |o--o{ deliveries : "shipper_id"
+    users |o--o{ delivery_assignment_attempts : "assigned_by_user_id"
+    deliveries ||--o{ delivery_assignment_attempts : "delivery_id"
+    shipper_profiles ||--o{ delivery_assignment_attempts : "shipper_id"
+    deliveries ||--o{ delivery_status_history : "delivery_id"
+    shipper_profiles |o--o{ delivery_status_history : "shipper_id"
+    foods ||--o{ favorites : "food_id"
+    users ||--o{ favorites : "user_id"
+    users |o--o{ fee_configs : "activated_by"
+    restaurants |o--o{ fee_configs : "restaurant_id"
+    media_assets |o--o{ food_images : "asset_id"
+    foods ||--o{ food_images : "food_id"
+    categories ||--o{ foods : "category_id"
+    media_assets |o--o{ foods : "image_asset_id"
+    restaurants ||--o{ foods : "restaurant_id"
+    users |o--o{ media_assets : "owner_user_id"
+    users ||--o{ notifications : "user_id"
+    foods |o--o{ order_items : "food_id"
+    orders ||--o{ order_items : "order_id"
+    orders ||--o{ order_status_history : "order_id"
+    user_addresses |o--o{ orders : "address_id"
+    coupons |o--o{ orders : "coupon_id"
+    users ||--o{ orders : "customer_id"
+    fee_configs |o--o{ orders : "fee_config_id"
+    restaurants ||--o{ orders : "restaurant_id"
+    payment_refunds ||--o{ payment_refund_history : "refund_id"
+    payments ||--o{ payment_refunds : "payment_id"
+    users |o--o{ payment_refunds : "processed_by"
+    users |o--o{ payment_refunds : "requested_by"
+    payment_transactions |o--o{ payment_refunds : "transaction_id"
+    payments ||--o{ payment_status_history : "payment_id"
+    payments ||--o{ payment_transactions : "payment_id"
+    payment_methods ||--o{ payments : "method_id"
+    orders ||--o| payments : "order_id"
+    orders ||--o{ realtime_events : "order_id"
+    refresh_tokens |o--o{ refresh_tokens : "replaced_by_id"
+    users ||--o{ refresh_tokens : "user_id"
+    media_assets |o--o{ restaurant_documents : "asset_id"
+    restaurants ||--o{ restaurant_documents : "restaurant_id"
+    restaurants ||--o{ restaurant_members : "restaurant_id"
+    users ||--o{ restaurant_members : "user_id"
+    media_assets |o--o{ restaurants : "cover_asset_id"
+    media_assets |o--o{ restaurants : "logo_asset_id"
+    foods |o--o{ review_items : "food_id"
+    order_items ||--o| review_items : "order_item_id"
+    reviews ||--o{ review_items : "review_id"
+    users ||--o{ reviews : "customer_id"
+    orders ||--o| reviews : "order_id"
+    restaurants ||--o{ reviews : "restaurant_id"
+    shipper_profiles |o--o{ reviews : "shipper_id"
+    permissions ||--o{ role_permissions : "permission_id"
+    roles ||--o{ role_permissions : "role_id"
+    shipper_profiles ||--o| shipper_current_locations : "shipper_id"
+    media_assets |o--o{ shipper_documents : "asset_id"
+    shipper_profiles ||--o{ shipper_documents : "shipper_id"
+    orders |o--o{ shipper_location_history : "order_id"
+    shipper_profiles ||--o{ shipper_location_history : "shipper_id"
+    users ||--o| shipper_profiles : "user_id"
+    users ||--o{ user_addresses : "user_id"
+    roles ||--o{ user_roles : "role_id"
+    users ||--o{ user_roles : "user_id"
+    media_assets |o--o{ users : "avatar_asset_id"
+    users ||--o{ verification_tokens : "user_id"
